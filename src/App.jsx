@@ -1093,9 +1093,6 @@ function KnowledgePage({ posts, onOpenPost, getPostUrl, language }) {
     }
   };
 
-  useEffect(() => { window.scrollTo({ top: 0 }); }, []);
-  useEffect(() => { setCurrentPage(1); }, [search, category]);
-
   return (
     <div className="wb min-h-screen">
       <main className="mx-auto max-w-7xl px-4 pb-20 pt-[96px] sm:px-5 sm:pt-[104px]">
@@ -1125,9 +1122,9 @@ function KnowledgePage({ posts, onOpenPost, getPostUrl, language }) {
         <section className="mt-8 grid gap-3 sm:grid-cols-[1fr_auto]">
           <div className="relative">
             <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4A5A54]" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t.knowledgeSearch} className="w-full rounded-full border border-[#C9D3CD] bg-white py-3 pl-11 pr-4 text-sm text-[#0F1A17] outline-none placeholder:text-[#66756F] focus:border-[#0B5A44] focus:ring-4 focus:ring-[#0B5A44]/15" />
+            <input value={search} onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }} placeholder={t.knowledgeSearch} className="w-full rounded-full border border-[#C9D3CD] bg-white py-3 pl-11 pr-4 text-sm text-[#0F1A17] outline-none placeholder:text-[#66756F] focus:border-[#0B5A44] focus:ring-4 focus:ring-[#0B5A44]/15" />
           </div>
-          <select value={category} onChange={(e) => setCategory(e.target.value)} className="rounded-full border border-[#C9D3CD] bg-white px-5 py-3 text-sm text-[#0F1A17] outline-none focus:border-[#0B5A44] focus:ring-4 focus:ring-[#0B5A44]/15">
+          <select value={category} onChange={(e) => { setCategory(e.target.value); setCurrentPage(1); }} className="rounded-full border border-[#C9D3CD] bg-white px-5 py-3 text-sm text-[#0F1A17] outline-none focus:border-[#0B5A44] focus:ring-4 focus:ring-[#0B5A44]/15">
             <option value="__all__">{t.allTopics}</option>
             {categories.map((item) => <option key={item} value={item}>{getCategoryLabel(item, language)}</option>)}
           </select>
@@ -3735,12 +3732,27 @@ function DatenschutzPage({ onBack, onNavigate, language, onLanguageChange }) {
 // ─────────────────────────────────────────────
 // APP ROOT (routing + state)
 // ─────────────────────────────────────────────
+const parsePublicRoute = () => {
+  const params = new URLSearchParams(window.location.search);
+  const postId = params.get("post");
+  const knowledgeId = params.get("knowledge");
+  const pageParam = params.get("page");
+
+  if (postId) return { page: "post", currentPostId: postId };
+  if (knowledgeId) return { page: "knowledge-post", currentPostId: knowledgeId };
+  if (pageParam === "knowledge") return { page: "knowledge", currentPostId: null };
+  if (pageParam === "impressum") return { page: "impressum", currentPostId: null };
+  if (pageParam === "datenschutz") return { page: "datenschutz", currentPostId: null };
+  return { page: "home", currentPostId: null };
+};
+
 function App() {
   const params = new URLSearchParams(window.location.search);
   const isAdminRequest = params.get("admin") === "1";
   const isMarkdownEditor = isAdminRequest && !!document.querySelector('meta[name="blog-admin-origin"]');
-  const [page, setPage] = useState("home"); // "home" | "post" | "knowledge" | "knowledge-post" | "impressum" | "datenschutz"
-  const [currentPostId, setCurrentPostId] = useState(null);
+  const [page, setPage] = useState(() => parsePublicRoute().page); // "home" | "post" | "knowledge" | "knowledge-post" | "impressum" | "datenschutz"
+  const [currentPostId, setCurrentPostId] = useState(() => parsePublicRoute().currentPostId);
+  const pendingScrollRef = useRef(null);
   const [language, setLanguage] = useState(() => {
     const savedLanguage = (isMarkdownEditor && params.get("lang")) || window.localStorage.getItem("site-language");
     return LANGUAGES.includes(savedLanguage) ? savedLanguage : "de";
@@ -3777,44 +3789,96 @@ function App() {
     return query ? `${window.location.pathname}?${query}` : window.location.pathname;
   }, []);
 
-  const parseRouteFromLocation = useCallback(() => {
-    const params = new URLSearchParams(window.location.search);
-    const postId = params.get("post");
-    const knowledgeId = params.get("knowledge");
-    const pageParam = params.get("page");
-
-    if (postId) return { page: "post", currentPostId: postId };
-    if (knowledgeId) return { page: "knowledge-post", currentPostId: knowledgeId };
-    if (pageParam === "knowledge") return { page: "knowledge", currentPostId: null };
-    if (pageParam === "impressum") return { page: "impressum", currentPostId: null };
-    if (pageParam === "datenschutz") return { page: "datenschutz", currentPostId: null };
-    return { page: "home", currentPostId: null };
-  }, []);
+  const parseRouteFromLocation = useCallback(() => parsePublicRoute(), []);
 
   useEffect(() => {
     if (isAdminRequest) return undefined;
 
+    const previousScrollRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
     const route = parseRouteFromLocation();
-    setPage(route.page);
-    setCurrentPostId(route.currentPostId);
-    window.history.replaceState({}, "", buildRouteUrl(route.page, route.currentPostId));
+    const existingState = window.history.state || {};
+    window.history.replaceState({
+      ...existingState,
+      blogEntry: true,
+      hasInAppBack: existingState.blogEntry ? existingState.hasInAppBack : false,
+      page: route.page,
+      currentPostId: route.currentPostId,
+      scrollX: Number.isFinite(existingState.scrollX) ? existingState.scrollX : window.scrollX,
+      scrollY: Number.isFinite(existingState.scrollY) ? existingState.scrollY : window.scrollY,
+    }, "", buildRouteUrl(route.page, route.currentPostId));
 
-    const onPopState = () => {
+    const onPopState = (event) => {
       const nextRoute = parseRouteFromLocation();
+      pendingScrollRef.current = {
+        x: Number.isFinite(event.state?.scrollX) ? event.state.scrollX : 0,
+        y: Number.isFinite(event.state?.scrollY) ? event.state.scrollY : 0,
+      };
       setPage(nextRoute.page);
       setCurrentPostId(nextRoute.currentPostId);
     };
 
+    let scrollFrame = null;
+    const saveScrollPosition = () => {
+      if (scrollFrame !== null) return;
+      scrollFrame = window.requestAnimationFrame(() => {
+        scrollFrame = null;
+        const state = window.history.state;
+        if (!state?.blogEntry) return;
+        window.history.replaceState({
+          ...state,
+          scrollX: window.scrollX,
+          scrollY: window.scrollY,
+        }, "", window.location.href);
+      });
+    };
+
     window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
+    window.addEventListener("scroll", saveScrollPosition, { passive: true });
+    return () => {
+      window.removeEventListener("popstate", onPopState);
+      window.removeEventListener("scroll", saveScrollPosition);
+      if (scrollFrame !== null) window.cancelAnimationFrame(scrollFrame);
+      window.history.scrollRestoration = previousScrollRestoration;
+    };
   }, [buildRouteUrl, isAdminRequest, parseRouteFromLocation]);
 
+  useEffect(() => {
+    const target = pendingScrollRef.current;
+    if (!target) return undefined;
+    pendingScrollRef.current = null;
+    let secondFrame = null;
+    const firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(() => window.scrollTo(target.x, target.y));
+    });
+    return () => {
+      window.cancelAnimationFrame(firstFrame);
+      if (secondFrame !== null) window.cancelAnimationFrame(secondFrame);
+    };
+  }, [page, currentPostId]);
+
   const setRouteState = useCallback((nextPage, postId = null, replace = false) => {
+    const currentState = window.history.state || {};
+    if (currentState.blogEntry) {
+      window.history.replaceState({
+        ...currentState,
+        scrollX: window.scrollX,
+        scrollY: window.scrollY,
+      }, "", window.location.href);
+    }
     setPage(nextPage);
     setCurrentPostId(postId);
     const nextUrl = buildRouteUrl(nextPage, postId);
-    if (replace) window.history.replaceState({}, "", nextUrl);
-    else window.history.pushState({}, "", nextUrl);
+    const nextState = {
+      blogEntry: true,
+      hasInAppBack: replace ? Boolean(currentState.hasInAppBack) : true,
+      page: nextPage,
+      currentPostId: postId,
+      scrollX: 0,
+      scrollY: 0,
+    };
+    if (replace) window.history.replaceState(nextState, "", nextUrl);
+    else window.history.pushState(nextState, "", nextUrl);
   }, [buildRouteUrl]);
 
   const getPostUrl = useCallback((id) => `?post=${encodeURIComponent(id)}`, []);
@@ -3828,6 +3892,14 @@ function App() {
   const navigate = useCallback((nextPage) => setRouteState(nextPage, null), [setRouteState]);
 
   const goHome = useCallback(() => setRouteState("home", null), [setRouteState]);
+
+  const goBackTo = useCallback((fallbackPage) => {
+    if (window.history.state?.blogEntry && window.history.state?.hasInAppBack) {
+      window.history.back();
+      return;
+    }
+    setRouteState(fallbackPage, null);
+  }, [setRouteState]);
 
   const goImpressum = useCallback(() => setRouteState("impressum", null), [setRouteState]);
 
@@ -3868,13 +3940,7 @@ if (page === "datenschutz") {
       <CookieBanner language={language} />
       <SiteHeader onNavigate={navigate} currentPage={page} language={language} onLanguageChange={setLanguage} onAdminAccess={openAdminAccess} />
 
-      {page === "post" && currentPost ? (
-        <PostDetailPage post={currentPost} onBack={goHome} language={language} />
-      ) : page === "knowledge-post" && currentKnowledgePost ? (
-        <KnowledgeDetailPage post={currentKnowledgePost} onBack={() => navigate("knowledge")} language={language} />
-      ) : page === "knowledge" ? (
-        <KnowledgePage posts={knowledgePosts} onOpenPost={openKnowledgePost} getPostUrl={getKnowledgePostUrl} language={language} />
-      ) : (
+      <div hidden={page !== "home"} aria-hidden={page !== "home"}>
         <HomePage
           posts={posts}
           galleryImages={galleryImages}
@@ -3885,6 +3951,17 @@ if (page === "datenschutz") {
           onGoKnowledge={() => { navigate("knowledge"); window.scrollTo({ top: 0 }); }}
           language={language}
         />
+      </div>
+
+      <div hidden={page !== "knowledge"} aria-hidden={page !== "knowledge"}>
+        <KnowledgePage posts={knowledgePosts} onOpenPost={openKnowledgePost} getPostUrl={getKnowledgePostUrl} language={language} />
+      </div>
+
+      {page === "post" && currentPost && (
+        <PostDetailPage post={currentPost} onBack={() => goBackTo("home")} language={language} />
+      )}
+      {page === "knowledge-post" && currentKnowledgePost && (
+        <KnowledgeDetailPage post={currentKnowledgePost} onBack={() => goBackTo("knowledge")} language={language} />
       )}
     </>
   );
