@@ -1681,7 +1681,7 @@ function MarkdownEditorPage() {
     try {
       const response = await fetch("/auth/logout", { method: "POST" });
       if (!response.ok) throw new Error();
-      window.location.assign(BLOG_URL);
+      window.location.assign(`/login?lang=${uiLanguage}`);
     } catch {
       setSaveMessage(ADMIN_TEXT[uiLanguage].logoutError);
     }
