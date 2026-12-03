@@ -12,6 +12,7 @@ const ownerId = 120247762;
 const sessionCookie = "__Host-blog-admin";
 const oauthCookie = "__Host-blog-oauth";
 const sessionAge = 8 * 60 * 60;
+const rememberedSessionAge = 30 * 24 * 60 * 60;
 const oauthAge = 10 * 60;
 const maxMutationBodyBytes = 17 * 1024 * 1024;
 const maxMarkdownBytes = 2 * 1024 * 1024;
@@ -95,7 +96,8 @@ function finishLogin(env, lang, session, destination, ...cookies) {
   const target = destination === "password"
     ? `/settings/password?lang=${lang}`
     : `${blogPath}?admin=1&lang=${lang}`;
-  return redirect(target, signedCookie(env, sessionCookie, { sub: ownerId, ...session }, sessionAge), ...cookies);
+  const age = session.remember ? rememberedSessionAge : sessionAge;
+  return redirect(target, signedCookie(env, sessionCookie, { sub: ownerId, ...session }, age), ...cookies);
 }
 
 async function startGitHub(url, env, lang) {
@@ -252,7 +254,11 @@ async function passwordLogin(request, env, lang) {
   }
   const version = await credentials.verify(password);
   if (!version) return redirect(loginUrl(lang, "password"));
-  return finishLogin(env, lang, { method: "password", version }, "editor", cookie(oauthCookie, "", 0));
+  return finishLogin(env, lang, {
+    method: "password",
+    version,
+    remember: fields.get("remember") === "1",
+  }, "editor", cookie(oauthCookie, "", 0));
 }
 
 async function passwordSettings(request, env, lang, session) {
