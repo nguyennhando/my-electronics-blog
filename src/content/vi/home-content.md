@@ -3,7 +3,7 @@ type: home_content
 language: vi
 hero_badge: Thiết kế điện · Kiểm thử · Phần mềm
 hero_title: Tôi xây dựng điện tử và phần mềm đứng vững trong vận hành thực tế.
-hero_text: Từ sơ đồ nguyên lý và bo mạch đến ứng dụng web chạy trong nhà hàng: các dự án điện tử, tự động hóa và phần mềm, có tài liệu và kiểm chứng được.
+hero_text: Từ sơ đồ nguyên lý và bo mạch đến ứng dụng web cho quy trình nhà hàng: các dự án điện tử, tự động hóa và phần mềm, có tài liệu và kiểm chứng được.
 transparency_title: Thông tin dự án & Minh bạch
 transparency_text: Các hình ảnh về phòng thí nghiệm, không gian làm việc kỹ thuật và thiết bị điện tử trên website này chỉ nhằm minh họa cho sở thích kỹ thuật và kinh nghiệm thực hành của tôi.
 transparency_strong: Chúng không thể hiện nơi làm việc thực tế, khu vực nội bộ hay môi trường làm việc thật của bất kỳ doanh nghiệp nào.
@@ -25,6 +25,6 @@ stat_2_value: 3
 stat_2_label: Thiết kế bo mạch
 stat_3_value: 3
 stat_3_label: Ứng dụng trên Microsoft Store
-stat_4_value: 1
-stat_4_label: Hệ thống chạy thật tại nhà hàng
+stat_4_value: DE · EN · VI
+stat_4_label: Website bằng ba ngôn ngữ
 ---

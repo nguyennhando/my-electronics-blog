@@ -3,7 +3,7 @@ type: home_content
 language: en
 hero_badge: Electrical design · Test engineering · Software
 hero_title: I build electronics and software that holds up in daily use.
-hero_text: From schematic and circuit board to a web app running in a restaurant: electronics, automation and software projects, documented and verifiable.
+hero_text: From schematic and circuit board to a web app for restaurant workflows: electronics, automation and software projects, documented and verifiable.
 transparency_title: Project Information & Transparency
 transparency_text: The photos of laboratory environments, technical workspaces and electronic devices shown on this website are solely intended to illustrate my technical interests and practical experience.
 transparency_strong: They do not show my actual workplace, internal areas or real working environments of any company.
@@ -25,6 +25,6 @@ stat_2_value: 3
 stat_2_label: PCB designs
 stat_3_value: 3
 stat_3_label: Apps in the Microsoft Store
-stat_4_value: 1
-stat_4_label: System live in a restaurant
+stat_4_value: DE · EN · VI
+stat_4_label: Website in three languages
 ---

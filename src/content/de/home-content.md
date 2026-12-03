@@ -3,7 +3,7 @@ type: home_content
 language: de
 hero_badge: Elektrokonstruktion · Prüftechnik · Software
 hero_title: Ich baue Elektronik und Software, die im Betrieb besteht.
-hero_text: Vom Schaltplan und der Leiterplatte bis zur Web-App im Restaurant: Projekte aus Elektronik, Automatisierung und Softwareentwicklung, dokumentiert und überprüfbar.
+hero_text: Vom Schaltplan und der Leiterplatte bis zur Web-App für Restaurantabläufe: Projekte aus Elektronik, Automatisierung und Softwareentwicklung, dokumentiert und überprüfbar.
 transparency_title: Projektinformationen & Transparenz
 transparency_text: Die auf dieser Website gezeigten Fotos von Laborumgebungen, technischen Arbeitsplätzen und elektronischen Geräten dienen ausschließlich der Veranschaulichung meiner technischen Interessen und praktischen Erfahrungen.
 transparency_strong: Sie zeigen weder meinen tatsächlichen Arbeitsplatz noch interne Bereiche oder reale Arbeitsumgebungen eines Unternehmens.
@@ -25,6 +25,6 @@ stat_2_value: 3
 stat_2_label: Leiterplatten-Designs
 stat_3_value: 3
 stat_3_label: Apps im Microsoft Store
-stat_4_value: 1
-stat_4_label: System live im Restaurant
+stat_4_value: DE · EN · VI
+stat_4_label: Website in drei Sprachen
 ---
