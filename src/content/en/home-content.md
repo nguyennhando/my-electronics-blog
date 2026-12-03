@@ -25,6 +25,6 @@ stat_2_value: 3
 stat_2_label: PCB designs
 stat_3_value: 3
 stat_3_label: Apps in the Microsoft Store
-stat_4_value: 66
-stat_4_label: Automated tests in the engineering tool
+stat_4_value: HW + SW
+stat_4_label: From hardware to software
 ---

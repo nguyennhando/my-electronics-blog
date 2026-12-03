@@ -25,6 +25,6 @@ stat_2_value: 3
 stat_2_label: Thiết kế bo mạch
 stat_3_value: 3
 stat_3_label: Ứng dụng trên Microsoft Store
-stat_4_value: 66
-stat_4_label: Bài kiểm thử tự động trong công cụ kỹ thuật
+stat_4_value: HW + SW
+stat_4_label: Từ phần cứng đến phần mềm
 ---
