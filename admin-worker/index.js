@@ -13,6 +13,10 @@ const sessionCookie = "__Host-blog-admin";
 const oauthCookie = "__Host-blog-oauth";
 const sessionAge = 8 * 60 * 60;
 const oauthAge = 10 * 60;
+const maxMutationBodyBytes = 17 * 1024 * 1024;
+const maxMarkdownBytes = 2 * 1024 * 1024;
+const maxImageBytes = 8 * 1024 * 1024;
+const maxDocumentBytes = 12 * 1024 * 1024;
 let installationToken;
 const account = (env) => env.BLOG_ACCOUNT.getByName("admin");
 
@@ -164,6 +168,77 @@ async function readLoginForm(request) {
   return new URLSearchParams(body + decoder.decode());
 }
 
+async function readJsonBody(request) {
+  if (!request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json")) {
+    return { error: json(415, "Content-Type must be application/json") };
+  }
+  const declaredLength = Number(request.headers.get("Content-Length"));
+  if (Number.isFinite(declaredLength) && declaredLength > maxMutationBodyBytes) {
+    return { error: json(413, "Request body is too large") };
+  }
+  const reader = request.body?.getReader();
+  if (!reader) return { error: json(400, "Request body is required") };
+  const decoder = new TextDecoder();
+  let length = 0;
+  let body = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    length += value.length;
+    if (length > maxMutationBodyBytes) {
+      await reader.cancel();
+      return { error: json(413, "Request body is too large") };
+    }
+    body += decoder.decode(value, { stream: true });
+  }
+  try {
+    return { value: JSON.parse(body + decoder.decode()) };
+  } catch {
+    return { error: json(400, "Invalid JSON body") };
+  }
+}
+
+const isBase64 = (value) => typeof value === "string" && value.length > 0 && value.length % 4 === 0 &&
+  /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value);
+const startsWithBytes = (bytes, signature) => signature.every((value, index) => bytes[index] === value);
+const startsWithText = (bytes, value, offset = 0) =>
+  value.split("").every((character, index) => bytes[offset + index] === character.charCodeAt(0));
+
+function validateFileContent(path, encoded) {
+  if (!isBase64(encoded)) return "File content must be valid base64";
+  const bytes = Buffer.from(encoded, "base64");
+
+  if (path.endsWith(".md")) {
+    if (bytes.length > maxMarkdownBytes) return "Markdown file is too large";
+    try {
+      const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      return text.includes("\0") ? "Markdown file contains invalid characters" : null;
+    } catch {
+      return "Markdown file must be valid UTF-8";
+    }
+  }
+
+  const extension = path.slice(path.lastIndexOf(".")).toLowerCase();
+  if (path.startsWith("public/images/")) {
+    if (bytes.length > maxImageBytes) return "Image is too large";
+    const validImage =
+      (extension === ".jpg" || extension === ".jpeg") && startsWithBytes(bytes, [0xff, 0xd8, 0xff]) ||
+      extension === ".png" && startsWithBytes(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) ||
+      extension === ".webp" && startsWithText(bytes, "RIFF") && startsWithText(bytes, "WEBP", 8) ||
+      extension === ".gif" && (startsWithText(bytes, "GIF87a") || startsWithText(bytes, "GIF89a"));
+    return validImage ? null : "Only valid JPG, PNG, WebP or GIF images are allowed";
+  }
+
+  if (path.startsWith("public/documents/")) {
+    if (bytes.length > maxDocumentBytes) return "Document is too large";
+    return extension === ".pdf" && startsWithText(bytes, "%PDF-")
+      ? null
+      : "Only valid PDF documents are allowed";
+  }
+
+  return "Unsupported file type";
+}
+
 async function passwordLogin(request, env, lang) {
   const { success } = await env.LOGIN_LIMIT.limit({ key: request.headers.get("CF-Connecting-IP") || "local" });
   if (!success) return redirect(loginUrl(lang, "rate"));
@@ -199,7 +274,7 @@ async function passwordSettings(request, env, lang, session) {
 async function repositoryContents(request, url, env) {
   const prefix = "/api/contents/";
   const parts = url.pathname.slice(prefix.length).split("/").map(decodeURIComponent);
-  if (parts.some((part) => !part || part === "." || part === ".." || /[\\/\p{Cc}]/u.test(part))) {
+  if (parts.some((part) => !part || part.length > 180 || part === "." || part === ".." || /[\\/\p{Cc}]/u.test(part))) {
     return json(400, "Invalid file path");
   }
   const path = parts.join("/");
@@ -212,11 +287,20 @@ async function repositoryContents(request, url, env) {
   if (request.method === "GET") {
     response = await github(`${endpoint}?ref=main`, token);
   } else {
-    const { message, content: file, sha } = await request.json();
-    if (typeof message !== "string" || !message.trim() ||
+    const parsed = await readJsonBody(request);
+    if (parsed.error) return parsed.error;
+    const { message, content: file, sha } = parsed.value || {};
+    if (typeof message !== "string" || !message.trim() || message.length > 200 ||
         (request.method === "PUT" && typeof file !== "string") ||
-        (request.method === "DELETE" && typeof sha !== "string")) {
+        (request.method === "DELETE" && (typeof sha !== "string" || !/^[a-f0-9]{40,64}$/i.test(sha)))) {
       return json(400, "Invalid file change");
+    }
+    if (request.method === "PUT") {
+      const validationError = validateFileContent(path, file);
+      if (validationError) return json(400, validationError);
+      if (sha !== undefined && (typeof sha !== "string" || !/^[a-f0-9]{40,64}$/i.test(sha))) {
+        return json(400, "Invalid file version");
+      }
     }
     response = await github(endpoint, token, {
       method: request.method,
