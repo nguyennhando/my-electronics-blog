@@ -12,7 +12,7 @@ const copy = {
     passwordTitle: "Blog-Passwort festlegen", confirm: "Passwort wiederholen", save: "Passwort speichern",
     passwordHint: `Benutzername: nguyennhando. Verwenden Sie mindestens ${MIN_PASSWORD_LENGTH} Zeichen.`,
     passwordInvalid: `Das Passwort muss mindestens ${MIN_PASSWORD_LENGTH} Zeichen lang sein und beide Eingaben müssen übereinstimmen.`,
-    passwordSaved: "Das Blog-Passwort wurde gespeichert.", backEditor: "Zurück zum Editor",
+    passwordSaved: "Das Blog-Passwort wurde gespeichert.", passwordSaveError: "Das Passwort konnte vorübergehend nicht gespeichert werden. Bitte versuchen Sie es erneut.", backEditor: "Zurück zum Editor",
   },
   en: {
     title: "Admin sign-in", github: "Sign in with GitHub", passwordMode: "Sign in with blog account",
@@ -25,7 +25,7 @@ const copy = {
     passwordTitle: "Set blog password", confirm: "Confirm password", save: "Save password",
     passwordHint: `Username: nguyennhando. Use at least ${MIN_PASSWORD_LENGTH} characters.`,
     passwordInvalid: `Use at least ${MIN_PASSWORD_LENGTH} characters and enter the same password twice.`,
-    passwordSaved: "Your blog password was saved.", backEditor: "Back to editor",
+    passwordSaved: "Your blog password was saved.", passwordSaveError: "The password could not be saved temporarily. Please try again.", backEditor: "Back to editor",
   },
   vi: {
     title: "Đăng nhập quản trị", github: "Đăng nhập bằng GitHub", passwordMode: "Đăng nhập bằng tài khoản blog",
@@ -38,7 +38,7 @@ const copy = {
     passwordTitle: "Đặt mật khẩu blog", confirm: "Nhập lại mật khẩu", save: "Lưu mật khẩu",
     passwordHint: `Tên tài khoản là nguyennhando. Mật khẩu cần ít nhất ${MIN_PASSWORD_LENGTH} ký tự.`,
     passwordInvalid: `Mật khẩu cần ít nhất ${MIN_PASSWORD_LENGTH} ký tự và hai lần nhập phải giống nhau.`,
-    passwordSaved: "Đã lưu mật khẩu blog.", backEditor: "Quay lại editor",
+    passwordSaved: "Đã lưu mật khẩu blog.", passwordSaveError: "Tạm thời chưa thể lưu mật khẩu. Vui lòng thử lại.", backEditor: "Quay lại editor",
   },
 };
 
@@ -119,6 +119,7 @@ export function passwordSettingsPage(lang, blogPath, state) {
     <h1>${t.passwordTitle}</h1>
     ${state === "saved" ? `<p role="status">${t.passwordSaved}</p>` : `
     <p>${t.passwordHint}</p>
+    ${state === "error" ? `<p role="alert">${t.passwordSaveError}</p>` : ""}
     ${state === "invalid" ? `<p role="alert">${t.passwordInvalid}</p>` : ""}
     <form method="post" action="/settings/password?lang=${lang}">
       <input type="hidden" name="username" autocomplete="username" value="nguyennhando">

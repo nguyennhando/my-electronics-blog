@@ -267,8 +267,12 @@ async function passwordSettings(request, env, lang, session) {
   if (!(password?.length >= MIN_PASSWORD_LENGTH && password.length <= 128) || password !== fields.get("confirm")) {
     return passwordSettingsPage(lang, blogPath, "invalid");
   }
-  await account(env).setPassword(password);
-  return passwordSettingsPage(lang, blogPath, "saved");
+  try {
+    await account(env).setPassword(password);
+    return passwordSettingsPage(lang, blogPath, "saved");
+  } catch {
+    return passwordSettingsPage(lang, blogPath, "error");
+  }
 }
 
 async function repositoryContents(request, url, env) {

@@ -3,7 +3,10 @@ import { Buffer } from "node:buffer";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 const LEGACY_PBKDF2_ITERATIONS = 100000;
-const PBKDF2_ITERATIONS = 600000;
+// Cloudflare Workers production rejects PBKDF2 calls above 100,000 iterations.
+// The account is additionally protected by a secret pepper, a 15-character
+// minimum password, and edge rate limiting.
+const PBKDF2_ITERATIONS = 100000;
 
 export class BlogAccount extends DurableObject {
   async version() {
