@@ -15,7 +15,7 @@ import {
   ChevronLeft, ChevronRight, Code2, ArrowLeft, Clock, Download, FileText, Pencil,
   BookOpen, Library, FlaskConical, GraduationCap, ChevronUp, ChevronDown,
   LogIn, LogOut, LockKeyhole,
-  LayoutDashboard, Newspaper, ListOrdered, PenLine, Images, Route, Palette, Settings, Plus, Upload, Ellipsis, Trash2, Check,
+  LayoutDashboard, Newspaper, ListOrdered, PenLine, Images, Route, Palette, Settings, Plus, Upload, Trash2, Check,
 } from "lucide-react";
 
 // ─────────────────────────────────────────────
@@ -1594,7 +1594,6 @@ function MarkdownEditorPage() {
   const [saveMessage, setSaveMessage] = useState("");
   const [view, setView] = useState("home");
   const [navOpen, setNavOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [postFilter, setPostFilter] = useState("all");
   const [postSearch, setPostSearch] = useState("");
@@ -2183,7 +2182,6 @@ function MarkdownEditorPage() {
   };
 
   const discardAll = () => {
-    setMoreOpen(false);
     if (!dirtyCount || !window.confirm(ui.discardAllConfirm)) return;
     setHomeDrafts(homeBase);
     setTextDrafts(textBase);
@@ -2198,7 +2196,6 @@ function MarkdownEditorPage() {
 
   const canExport = ["editor", "hometext", "journey", "look", "gallery"].includes(view);
   const exportCurrent = () => {
-    setMoreOpen(false);
     if (view === "editor") exportPost();
     else if (view === "hometext") exportHomeContent();
     else if (view === "journey") exportPersonalWay();
@@ -2209,7 +2206,6 @@ function MarkdownEditorPage() {
   const goTo = (nextView) => {
     setView(nextView);
     setNavOpen(false);
-    setMoreOpen(false);
   };
 
   const navGroups = [
@@ -2831,18 +2827,19 @@ function MarkdownEditorPage() {
             <span className={`h-2 w-2 rounded-full ${dirtyCount ? "bg-amber-400" : "bg-emerald-400"}`} />
             {dirtyCount ? ui.pending(dirtyCount) : ui.upToDate}
           </span>
-          <div className="relative">
-            <button type="button" aria-label="More" aria-expanded={moreOpen} onClick={() => setMoreOpen((current) => !current)} className="rounded-xl border border-white/10 p-2 hover:bg-white/10"><Ellipsis className="h-5 w-5" /></button>
-            {moreOpen && (
-              <>
-                <button type="button" aria-label="Close" className="fixed inset-0 z-10 cursor-default" onClick={() => setMoreOpen(false)} />
-                <div className="absolute right-0 top-full z-20 mt-2 grid w-60 gap-0.5 rounded-xl border border-white/10 bg-[#0c1627] p-1.5 shadow-2xl">
-                  {canExport && <button type="button" onClick={exportCurrent} className="flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10"><Download className="h-4 w-4" /> {ui.menuExport}</button>}
-                  <button type="button" disabled={!dirtyCount} onClick={discardAll} className="flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10 disabled:opacity-40"><X className="h-4 w-4" /> {ui.menuDiscard}</button>
-                </div>
-              </>
-            )}
-          </div>
+          {canExport && (
+            <button type="button" onClick={exportCurrent} className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-3 py-2 text-sm font-bold text-zinc-200 transition hover:border-cyan-300/40 hover:bg-cyan-400/10 hover:text-cyan-200">
+              <Download className="h-4 w-4" /> {ui.menuExport}
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={!dirtyCount}
+            onClick={discardAll}
+            className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-3 py-2 text-sm font-bold text-zinc-200 transition hover:border-amber-300/40 hover:bg-amber-400/10 hover:text-amber-200 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <X className="h-4 w-4" /> {ui.menuDiscard}
+          </button>
           <button
             type="button"
             onClick={logout}
