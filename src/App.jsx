@@ -2839,11 +2839,17 @@ function MarkdownEditorPage() {
                 <div className="absolute right-0 top-full z-20 mt-2 grid w-60 gap-0.5 rounded-xl border border-white/10 bg-[#0c1627] p-1.5 shadow-2xl">
                   {canExport && <button type="button" onClick={exportCurrent} className="flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10"><Download className="h-4 w-4" /> {ui.menuExport}</button>}
                   <button type="button" disabled={!dirtyCount} onClick={discardAll} className="flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10 disabled:opacity-40"><X className="h-4 w-4" /> {ui.menuDiscard}</button>
-                  <button type="button" onClick={logout} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10"><LogOut className="h-4 w-4" /> {ui.menuLogout}</button>
                 </div>
               </>
             )}
           </div>
+          <button
+            type="button"
+            onClick={logout}
+            className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-3 py-2 text-sm font-bold text-zinc-200 transition hover:border-red-300/40 hover:bg-red-400/10 hover:text-red-200"
+          >
+            <LogOut className="h-4 w-4" /> {ui.menuLogout}
+          </button>
           <button
             type="button"
             data-publish
