@@ -25,6 +25,6 @@ stat_2_value: 3
 stat_2_label: Thiết kế bo mạch
 stat_3_value: 3
 stat_3_label: Ứng dụng trên Microsoft Store
-stat_4_value: HW + SW
-stat_4_label: Từ phần cứng đến phần mềm
+stat_4_value: Luôn ham học hỏi
+stat_4_label: Tiếp cận chủ đề mới với tinh thần cởi mở, cẩn trọng và kiên trì
 ---

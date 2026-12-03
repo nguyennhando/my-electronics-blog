@@ -25,6 +25,6 @@ stat_2_value: 3
 stat_2_label: Leiterplatten-Designs
 stat_3_value: 3
 stat_3_label: Apps im Microsoft Store
-stat_4_value: HW + SW
-stat_4_label: Von Hardware bis Software
+stat_4_value: Neugierig bleiben
+stat_4_label: Neue Themen mit Offenheit, Sorgfalt und Ausdauer angehen
 ---

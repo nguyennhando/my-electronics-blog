@@ -3121,7 +3121,7 @@ function HomePage({ posts, galleryImages, onOpenPost, getPostUrl, onGoImpressum,
           <div className={`mx-auto grid max-w-7xl grid-cols-2 gap-y-6 px-4 py-7 sm:px-5 ${stats.length === 3 ? "lg:grid-cols-3" : stats.length === 2 ? "lg:grid-cols-2" : stats.length === 1 ? "lg:grid-cols-1" : "lg:grid-cols-4"}`}>
             {stats.map(([value, label], index) => (
               <div key={label} className={`px-2 sm:px-6 ${index > 0 ? "lg:border-l lg:border-[#D5DDD8]" : ""}`}>
-                <p className="wb-head text-4xl font-bold text-[#0B5A44]">{value}</p>
+                <p className={`wb-head font-bold text-[#0B5A44] ${String(value).length > 12 ? "text-3xl" : "text-4xl"}`}>{value}</p>
                 <p className="mt-1 text-sm text-[#4A5A54]">{label}</p>
               </div>
             ))}
