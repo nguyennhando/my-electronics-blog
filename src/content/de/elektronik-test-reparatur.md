@@ -6,9 +6,9 @@ language: de
 content_type: project
 title: Elektronik • Test • Reparatur
 category: Über mich
-image_url: /my-electronics-blog/images/posts/1796852331881-screenshot-2026-12-09-223533.png
+image_url: /my-electronics-blog/images/posts/1796852478542-screenshot-2026-12-09-224109.png
 image_gallery:
-[]
+- /my-electronics-blog/images/posts/1796852449620-screenshot-2026-12-09-224036.png
 excerpt: Elektroingenieur mit großem Interesse an Elektrokonstruktion und Softwareentwicklung. Lernbereit, feinmotorisch und motiviert, meine praktischen Erfahrungen kontinuierlich zu erweitern.
 tags:
 - ESP32
