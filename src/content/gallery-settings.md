@@ -3,7 +3,7 @@ type: gallery_settings
 ---
 
 [
-  "/my-electronics-blog/images/galerie/1796764009573-screenshot-2026-12-08-220636.png",
+  "/my-electronics-blog/images/galerie/1796817811189-screenshot-2026-12-09-130254.png",
   "/my-electronics-blog/images/galerie/1794387975029-screenshot-2026-11-11-094855.png",
   "/my-electronics-blog/images/galerie/Mischbehälter-main.webp",
   "/my-electronics-blog/images/galerie/Portfolio-Blog-main.webp",
